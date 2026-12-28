@@ -314,25 +314,29 @@ Example usage:
 
 TLS run times are strongly dependent on the amount of data. Very roughly, an increase in the data volume by one order of magnitude results in a run time increase of two orders of magnitude (see paper Figure 9).
 
-For a first quick look, or for short cadence data, it may be adequate to down-sample (bin) the data. In general, binning is adequate if there are many data points between two phase grid points at the critical phase sampling.
+For a first quick look, or for short cadence data, it may be adequate to down-sample the data. In general, down-sampling is adequate if there are many data points between two phase grid points at the critical phase sampling.
 
-To bin the data, TLS offers a convenience function:
+The `resample` helper uses linear interpolation, not averages over bins.
 
-#### `resample(t, y, dy, factor)`
+#### `resample(time, flux, factor)`
 
-- `t`: *(array)* Time series of the data (in units of days)
-- `y`: *(array)* Flux series of the data
-- `dy`: *(array, optional)* Measurement errors of the data
-- `factor`: *(float, optional, default: 2.0)* Binning factor
+- `time`: *(array)* Increasing observation times in days
+- `flux`: *(array)* Flux values at those times
+- `factor`: *(float)* Required resampling factor. Use a value greater than 1 to reduce the number of samples.
 
 Returns
 
-Resampled arrays of length `len(t)*int(1/factor)`, where the flux (and optionally, dy) values are binned by [linear interpolation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.interp1d.html).
+Two arrays of length `int(len(flux) / factor)`: an evenly spaced time grid from the minimum to the maximum input time and the flux interpolated onto that grid. The helper does not accept or return measurement errors.
 
 Example usage:
 
+    import numpy as np
     from transitleastsquares import resample
+
+    time = np.arange(10, dtype=float)
+    flux = 1.0 + 0.01 * time
     time_new, flux_new = resample(time, flux, factor=3.0)
+    # time_new contains [0.0, 4.5, 9.0]
 
 > [!NOTE]
 > Values of type (NaN, None, +-inf, negative, or empty) lead to undefined behavior. It is recommended to first use `cleaned_array` if needed.
